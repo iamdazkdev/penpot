@@ -203,7 +203,7 @@
   {::mf/wrap [mf/memo]}
   [{:keys [index item selected objects rename-id
            is-sortable is-filtered depth is-component-child
-           highlighted style render-children parent-size]
+           style render-children parent-size]
     :or {render-children true}}]
   (let [id                (get item :id)
         blocked?          (get item :blocked)
@@ -245,8 +245,11 @@
                             (l/derived #(dm/get-in % [:expanded id]) refs/workspace-local))
         is-expanded       (mf/deref expanded-iref)
 
+        highlighted-iref  (mf/with-memo [id]
+                            (l/derived #(contains? (get % :highlighted) id) refs/workspace-local))
+
         is-selected       (contains? selected id)
-        is-highlighted    (contains? highlighted id)
+        is-highlighted    (mf/deref highlighted-iref)
 
         container?        (or (cfh/frame-shape? item)
                               (cfh/group-shape? item))
@@ -576,7 +579,6 @@
           [:> layer-item*
            {:item item
             :rename-id rename-id
-            :highlighted highlighted
             :selected selected
             :index (unchecked-get item "__$__counter")
             :objects objects

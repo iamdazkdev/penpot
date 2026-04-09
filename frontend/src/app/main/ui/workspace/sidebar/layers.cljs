@@ -34,13 +34,6 @@
    [okulary.core :as l]
    [rumext.v2 :as mf]))
 
-(def ^:private ref:highlighted-shapes
-  (l/derived (fn [local]
-               (-> local
-                   (get :highlighted)
-                   (not-empty)))
-             refs/workspace-local))
-
 (def ^:private ref:shape-for-rename
   (l/derived (l/key :shape-for-rename) refs/workspace-local))
 
@@ -82,7 +75,6 @@
   {::mf/wrap [mf/memo]}
   [{:keys [objects is-filtered parent-size] :as props}]
   (let [selected    (use-selected-shapes)
-        highlighted (mf/deref ref:highlighted-shapes)
         root        (get objects uuid/zero)
 
         rename-id   (mf/deref ref:shape-for-rename)
@@ -121,7 +113,6 @@
            {:item obj
             :rename-id rename-id
             :selected selected
-            :highlighted highlighted
             :index (unchecked-get obj "__$__counter")
             :objects objects
             :key (dm/str (get obj :id))
@@ -133,7 +124,6 @@
            {:item obj
             :rename-id rename-id
             :selected selected
-            :highlighted highlighted
             :index (unchecked-get obj "__$__counter")
             :objects objects
             :key (dm/str (get obj :id))
